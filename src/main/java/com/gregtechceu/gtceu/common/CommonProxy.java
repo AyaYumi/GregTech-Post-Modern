@@ -46,6 +46,7 @@ import com.gregtechceu.gtceu.api.recipe.lookup.ingredient.item.ItemTagMapIngredi
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.api.sync_system.rpc.RPCPacketDistributor;
+import com.gregtechceu.gtceu.api.sync_system.serialization.FastutilCollections;
 import com.gregtechceu.gtceu.common.block.CableBlock;
 import com.gregtechceu.gtceu.common.block.DuctPipeBlock;
 import com.gregtechceu.gtceu.common.block.FluidPipeBlock;
@@ -347,6 +348,7 @@ public class CommonProxy {
 
     @SubscribeEvent
     public static void commonSetup(FMLCommonSetupEvent event) {
+        FastutilCollections.init();
         event.enqueueWork(() -> {
             BlockCategories.initialize();
             RPCPacketDistributor.init();

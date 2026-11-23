@@ -32,10 +32,7 @@ public class EnderRedstoneLinkCover extends AbstractEnderLinkCover<VirtualRedsto
 
     public EnderRedstoneLinkCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
-        if (!coverHolder.isRemote()) {
-            uuid = UUID.randomUUID();
-            setVirtualEntry();
-        } else uuid = null;
+        if (!coverHolder.isRemote()) uuid = UUID.randomUUID();
     }
 
     @Override

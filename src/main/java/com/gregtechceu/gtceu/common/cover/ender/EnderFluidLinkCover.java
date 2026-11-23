@@ -10,19 +10,22 @@ import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.UITemplate;
 import com.gregtechceu.gtceu.api.gui.element.GTFluidSlotElement;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.EntryTypes;
-import com.gregtechceu.gtceu.api.misc.virtualregistry.VirtualEnderRegistry;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.VirtualEntry;
 import com.gregtechceu.gtceu.api.misc.virtualregistry.entries.VirtualTank;
 import com.gregtechceu.gtceu.api.sync_system.SyncFieldData;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.fluid.IFluidHandlerModifiable;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTTransferUtils;
 
+import com.lowdragmc.lowdraglib2.gui.sync.SyncValue;
 import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
+import com.lowdragmc.lowdraglib2.gui.ui.data.FillDirection;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -55,8 +58,6 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
         super(definition, coverHolder, attachedSide);
         this.mBLeftToTransferLastSecond = TRANSFER_RATE * 20;
         filterHandler = FilterHandlers.fluid(this);
-        if (!coverHolder.isRemote()) setEntry(VirtualEnderRegistry.getInstance()
-                .getOrCreateEntry(getOwner(), EntryTypes.ENDER_FLUID, getChannelName()));
     }
 
     @Override
@@ -147,11 +148,41 @@ public class EnderFluidLinkCover extends AbstractEnderLinkCover<VirtualTank> {
     @Override
     protected UIElement addVirtualEntryElement(VirtualEntry entry, int x, int y, int width, int height,
                                                boolean canClick) {
+        var initialTank = ((VirtualTank) entry).getFluidTank();
         GTFluidSlotElement tank = new GTFluidSlotElement()
-                .setFluidTank(((VirtualTank) entry).getFluidTank(), 0)
+                .setCapacity(initialTank.getCapacity())
+                .setFluid(initialTank.getFluid(), false)
                 .setAllowClickFilled(false)
                 .setAllowClickDrained(false)
-                .setBackgroundTexture(GuiTextures.FLUID_SLOT);
+                .setBackgroundTexture(GuiTextures.FLUID_SLOT)
+                .setOnAddedTooltips((slot, tooltips) -> {
+                    if (!slot.getFluid().isEmpty()) {
+                        tooltips.add(Component.translatable("gtpm.fluid.amount",
+                                FormattingUtil.formatNumbers(slot.getFluid().getAmount()),
+                                FormattingUtil.formatNumbers(slot.getCapacity())));
+                    }
+                });
+        tank.getSlotStyle().fillDirection(FillDirection.ALWAYS_FULL);
+        if (canClick) {
+            boolean remote = coverHolder.isRemote();
+            var contents = new SyncValue<>("ender_link_fluid", FluidStack.class, initialTank.getFluid().copy());
+            var capacity = new SyncValue<>("ender_link_capacity", Integer.class, initialTank.getCapacity());
+            contents.setToSync(!remote);
+            contents.setAcceptSync(remote);
+            capacity.setToSync(!remote);
+            capacity.setAcceptSync(remote);
+            if (remote) {
+                contents.addListener(fluid -> tank.setFluid(fluid, false));
+                capacity.addListener(tank::setCapacity);
+            } else {
+                contents.setValueProvider(() -> {
+                    var current = resolveServerEntry().getFluidTank().getFluid();
+                    return FluidStack.matches(contents.getValue(), current) ? contents.getValue() : current.copy();
+                });
+                capacity.setValueProvider(() -> resolveServerEntry().getFluidTank().getCapacity());
+            }
+            tank.addSyncValue(contents).addSyncValue(capacity);
+        }
         return UITemplate.setBounds(tank, x, y, width, height);
     }
 

@@ -176,7 +176,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
     }
 
     GTTextFieldElement createMillibucketsPerCycleField() {
-        GTTextFieldElement field = new GTTextFieldElement(9, 47, 152, 10) {
+        GTTextFieldElement field = new GTTextFieldElement(9, 47, 152, 14) {
 
             @Override
             public void screenTick() {
@@ -188,9 +188,6 @@ public class CreativeTankMachine extends QuantumTankMachine {
         };
         field.setNumbersOnlyInt(1, Integer.MAX_VALUE);
         field.setText(Integer.toString(mBPerCycle), false);
-        field.textFieldStyle(style -> style
-                .textColor(0x404040)
-                .textShadow(false));
         field.setTextResponder(value -> {
             if (!value.isEmpty()) mBPerCycle = Integer.parseInt(value);
         });
@@ -198,7 +195,7 @@ public class CreativeTankMachine extends QuantumTankMachine {
     }
 
     GTTextFieldElement createTicksPerCycleField() {
-        GTTextFieldElement field = new GTTextFieldElement(9, 84, 152, 10) {
+        GTTextFieldElement field = new GTTextFieldElement(9, 84, 152, 14) {
 
             @Override
             public void screenTick() {
@@ -210,9 +207,6 @@ public class CreativeTankMachine extends QuantumTankMachine {
         };
         field.setNumbersOnlyInt(1, Integer.MAX_VALUE);
         field.setText(Integer.toString(ticksPerCycle), false);
-        field.textFieldStyle(style -> style
-                .textColor(0x404040)
-                .textShadow(false));
         field.setTextResponder(value -> {
             if (!value.isEmpty()) ticksPerCycle = Integer.parseInt(value);
         });

@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.element.GTButtonElement;
@@ -11,6 +12,7 @@ import com.gregtechceu.gtceu.common.data.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 
+import com.lowdragmc.lowdraglib2.gui.sync.rpc.RPCEventBuilder;
 import com.lowdragmc.lowdraglib2.gui.ui.UIElement;
 
 import net.minecraft.util.StringRepresentable;
@@ -20,6 +22,7 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 
 import java.util.Collections;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.api.gui.UITemplate.setBounds;
@@ -51,26 +54,41 @@ public class SmartItemFilter implements ItemFilter {
         };
     }
 
-    private void setFilterMode(SmartFilteringMode filterMode) {
+    void setFilterMode(SmartFilteringMode filterMode) {
         this.filterMode = filterMode;
         onUpdated.accept(this);
     }
 
     @Override
     public UIElement openConfigurator(int x, int y) {
+        return openConfigurator(x, y, () -> true);
+    }
+
+    @Override
+    public UIElement openConfigurator(int x, int y, BooleanSupplier canEdit) {
+        UIElement group = new UIElement();
+        var change = group.addRPCEvent(RPCEventBuilder.simple(SmartFilteringMode.class, mode -> {
+            if (canEdit.getAsBoolean()) setFilterMode(mode);
+        }));
+        group.addChild(openConfigurator(0, 0, mode -> change.send(mode)));
+        return setBounds(group, x, y, 18 * 3 + 25, 18 * 3);
+    }
+
+    UIElement openConfigurator(int x, int y, Consumer<SmartFilteringMode> submit) {
         UIElement group = new UIElement();
         setBounds(group, x, y, 18 * 3 + 25, 18 * 3);
-        group.addChild(createModeButton(16, 8));
+        group.addChild(createModeButton(16, 8, submit));
         return group;
     }
 
-    private GTButtonElement createModeButton(int x, int y) {
+    private GTButtonElement createModeButton(int x, int y, Consumer<SmartFilteringMode> submit) {
         GTButtonElement button = new GTButtonElement();
         button.noText();
         updateModeButtonTexture(button);
         button.setOnClick(event -> {
             setFilterMode(nextMode());
             updateModeButtonTexture(button);
+            if (GTCEu.isClientThread()) submit.accept(filterMode);
         });
         setBounds(button, x, y, 32, 32);
         return button;

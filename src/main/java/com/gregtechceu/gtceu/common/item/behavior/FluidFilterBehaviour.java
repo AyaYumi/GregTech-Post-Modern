@@ -45,7 +45,10 @@ public record FluidFilterBehaviour(Function<ItemStack, FluidFilter> filterCreato
         setBounds(root, 0, 0, 176, 157);
         root.style(style -> style.backgroundTexture(GuiTextures.BACKGROUND));
         root.addChild(createLabel(held.getDescriptionId()));
-        root.addChild(FluidFilter.loadFilter(held).openConfigurator((176 - 80) / 2, (60 - 55) / 2 + 15));
+        var filter = FluidFilter.loadFilter(held);
+        int x = (176 - 80) / 2;
+        int y = (60 - 55) / 2 + 15;
+        root.addChild(filter.openConfigurator(x, y, () -> holder.getHeld() == held));
         root.addChild(UITemplate.bindPlayerInventory(entityPlayer.getInventory(), GuiTextures.SLOT, 7, 75, true));
         return UI.of(root);
     }

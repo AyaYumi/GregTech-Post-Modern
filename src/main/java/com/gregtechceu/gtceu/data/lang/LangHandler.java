@@ -990,7 +990,7 @@ public class LangHandler {
         provider.add("gtpm.fluid.plasma", "%s Plasma");
         provider.add("gtpm.fluid.molten", "Molten %s");
         provider.add("gtpm.fluid.empty", "Empty");
-        provider.add("gtpm.fluid.amount", "§9Amount: %d/%d mB");
+        provider.add("gtpm.fluid.amount", "§9Amount: %s/%s mB");
         provider.add("gtpm.fluid.temperature", "§cTemperature: %s");
         provider.add("gtpm.fluid.temperature.cryogenic", "§bCryogenic! Handle with care!");
         provider.add("gtpm.fluid.state_gas", "§aState: Gaseous");
@@ -1730,7 +1730,7 @@ public class LangHandler {
                 "  {fromAscii <char_code>} -> a character");
         multiLang(provider, "gtpm.gui.computer_monitor_cover.placeholder_reference",
                 "All placeholders:",
-                "(hover for more info)");
+                "(click for details)");
         multiLang(provider, "gtpm.placeholder_info.subList",
                 "Returns arguments from with indexes from l (inclusive) to r (exclusive) (starting from 0)",
                 "Usage:",

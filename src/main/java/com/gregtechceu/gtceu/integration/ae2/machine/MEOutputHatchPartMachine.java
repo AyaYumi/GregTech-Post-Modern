@@ -47,7 +47,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEOutputHatchPartMachine extends MEHatchPartMachine {
 
     private static final int PAGE_WIDTH = 170;
-    private static final int PAGE_HEIGHT = 74;
+    private static final int PAGE_HEIGHT = 90;
 
     @SaveField
     @SyncToClient
@@ -121,7 +121,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 super.screenTick();
             }
         };
-        UITemplate.setBounds(view, 5, 20, 158, 54);
+        UITemplate.setBounds(view, 6, 30, 158, 54);
         view.scrollerStyle(style -> style.mode(ScrollerMode.VERTICAL)
                 .verticalScrollDisplay(ScrollDisplay.AUTO).horizontalScrollDisplay(ScrollDisplay.NEVER)
                 .adaptiveWidth(false).adaptiveHeight(false).minScrollPixel(18).maxScrollPixel(18));
@@ -139,6 +139,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         UIElement row = UITemplate.setBounds(new UIElement(), 0, 0, 158, 18);
         GTImageElement amountBackground = new GTImageElement(18, 0, 140, 18,
                 GuiTextures.NUMBER_BACKGROUND);
+        amountBackground.getLayout().widthAuto().right(0);
         amountBackground.setAllowHitTest(false);
         row.addChild(amountBackground);
 
@@ -160,6 +161,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
                 .setTextShadow(true)
                 .setTextAlignHorizontal(Horizontal.LEFT)
                 .setTextAlignVertical(Vertical.CENTER);
+        amount.getLayout().widthAuto().right(3);
         amount.setAllowHitTest(false);
         row.addChild(amount);
         return row;
@@ -294,7 +296,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         UIElement root = UITemplate.setBounds(new UIElement(), 0, 0, PAGE_WIDTH, PAGE_HEIGHT);
         root.style(style -> style.backgroundTexture(GuiTextures.BACKGROUND_INVERSE));
 
-        GTLabelElement status = new GTLabelElement(5, 0, 160, 10, networkStatus()) {
+        GTLabelElement status = new GTLabelElement(6, 6, 158, 10, networkStatus()) {
 
             @Override
             public void screenTick() {
@@ -304,7 +306,7 @@ public class MEOutputHatchPartMachine extends MEHatchPartMachine {
         };
         status.setId("me_network_status");
         root.addChild(status);
-        GTLabelElement title = new GTLabelElement(5, 10, 160, 10,
+        GTLabelElement title = new GTLabelElement(6, 18, 158, 10,
                 Component.translatable("gtpm.gui.waiting_list"));
         title.setId("me_output_waiting_list_label");
         root.addChild(title);

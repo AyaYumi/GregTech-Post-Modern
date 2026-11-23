@@ -4,11 +4,9 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.UITemplate;
-import com.gregtechceu.gtceu.api.gui.element.GTButtonElement;
 import com.gregtechceu.gtceu.api.gui.element.ProspectingMapElement;
 import com.gregtechceu.gtceu.api.gui.factory.HeldItemUIHolder;
 import com.gregtechceu.gtceu.api.gui.misc.ProspectorMode;
-import com.gregtechceu.gtceu.api.gui.texture.IGuiTexture;
 import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.item.component.IItemUIFactory;
@@ -101,32 +99,11 @@ public class ProspectorScannerBehavior implements IItemUIFactory, IInteractionIt
         var mode = getMode(holder.getHeld());
         UIElement root = new UIElement();
         UITemplate.setBounds(root, 0, 0, 332, 200);
-        root.style(style -> style.backgroundTexture(GuiTextures.BACKGROUND));
+        root.style(style -> style.backgroundTexture(GuiTextures.BACKGROUND).overflowVisible(true));
 
         var map = new ProspectingMapElement(4, 4, 332 - 8, 200 - 8, radius, mode, 1, holder);
         root.addChild(map);
-        root.addChild(createDarkModeButton(map));
         return UI.of(root);
-    }
-
-    private static GTButtonElement createDarkModeButton(ProspectingMapElement map) {
-        GTButtonElement button = new GTButtonElement(-20, 4, 18, 18);
-        button.noText();
-        updateDarkModeButton(button, map.isDarkMode());
-        button.setOnClick(event -> {
-            map.setDarkMode(!map.isDarkMode());
-            updateDarkModeButton(button, map.isDarkMode());
-        });
-        return button;
-    }
-
-    private static void updateDarkModeButton(GTButtonElement button, boolean darkMode) {
-        button.setButtonTexture(darkModeTexture(darkMode));
-    }
-
-    private static IGuiTexture darkModeTexture(boolean darkMode) {
-        return GuiTextures.group(GuiTextures.BUTTON,
-                GuiTextures.buttonState(GuiTextures.PROGRESS_BAR_SOLAR_STEAM.get(true), !darkMode).copy().scale(0.8f));
     }
 
     @Override

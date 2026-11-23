@@ -1,7 +1,9 @@
 package com.gregtechceu.gtceu.api.gui.element;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.UITemplate;
+import com.gregtechceu.gtceu.api.gui.texture.ColorRectTexture;
 import com.gregtechceu.gtceu.api.gui.texture.IGuiTexture;
 
 import com.lowdragmc.lowdraglib2.gui.ui.elements.Button;
@@ -31,6 +33,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @LDLRegister(name = GTCEu.MOD_ID + "-button", group = GTCEu.MOD_ID, registry = "ldlib2:ui_element")
 public class GTButtonElement extends Button {
 
+    private static final IGuiTexture HOVER_HIGHLIGHT = new ColorRectTexture(0x24FFFFFF);
+    private static final IGuiTexture PRESS_SHADE = new ColorRectTexture(0x30000000);
+
     @Nullable
     private UIEventListener clickHandler;
 
@@ -48,11 +53,8 @@ public class GTButtonElement extends Button {
     }
 
     public GTButtonElement setButtonTexture(IGuiTexture texture) {
-        buttonStyle(style -> style
-                .baseTexture(texture)
-                .hoverTexture(texture)
-                .pressedTexture(texture));
-        return this;
+        return setButtonTextures(texture, GuiTextures.group(texture, HOVER_HIGHLIGHT),
+                GuiTextures.group(texture, PRESS_SHADE));
     }
 
     public GTButtonElement setButtonTextures(IGuiTexture baseTexture, IGuiTexture hoverTexture,
@@ -72,15 +74,22 @@ public class GTButtonElement extends Button {
 
     @Override
     protected void onMouseDown(UIEvent event) {
-        if (event.button != 0 || !isActive()) {
+        if (event.button != 0 || !isActiveInHierarchy()) {
             return;
         }
         RegistrateDistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> UISoundUtils::playButtonClickSound);
+        setButtonState(State.PRESSED);
         if (clickHandler != null) {
             clickHandler.handleEvent(event);
         }
-        setButtonState(State.PRESSED);
+    }
+
+    @Override
+    protected void onMouseUp(UIEvent event) {
+        if (event.button == 0) {
+            setButtonState(isSelfOrChildHover() ? State.HOVERED : State.DEFAULT);
+        }
     }
 
     @Override

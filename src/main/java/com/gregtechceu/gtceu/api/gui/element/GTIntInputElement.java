@@ -106,9 +106,6 @@ public class GTIntInputElement extends UIElement {
     private GTTextFieldElement createTextField(int x, int y, int width, int height) {
         GTTextFieldElement field = new GTTextFieldElement(x, y, width, height);
         field.setNumbersOnlyInt(min, max);
-        field.textFieldStyle(style -> style
-                .textColor(0x404040)
-                .textShadow(false));
         field.setTextResponder(this::onTextChanged);
         return field;
     }
@@ -147,7 +144,7 @@ public class GTIntInputElement extends UIElement {
 
     private void refreshText(boolean notify) {
         String value = Integer.toString(clamp(valueSupplier.getAsInt()));
-        if (!value.equals(textField.getText())) {
+        if (!value.equals(textField.getRawText())) {
             textField.setText(value, notify);
         }
     }

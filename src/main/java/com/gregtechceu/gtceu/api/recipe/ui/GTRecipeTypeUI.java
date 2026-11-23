@@ -250,9 +250,18 @@ public class GTRecipeTypeUI {
     }
 
     public RecipeUISize getXEIRecipeUISize() {
+        RecipeUISize contentSize = getXEIRecipeContentSize();
+        return new RecipeUISize(contentSize.width(), contentSize.height() + getXEIDebugRowHeight());
+    }
+
+    public RecipeUISize getXEIRecipeContentSize() {
         RecipeUISize rawSize = getRecipeUISize(false, false);
         return new RecipeUISize(Math.max(rawSize.width(), 150),
                 rawSize.height() + 5 + getPropertyHeightShift());
+    }
+
+    public static int getXEIDebugRowHeight() {
+        return GTCEu.isProd() ? 0 : 20;
     }
 
     public RecipeUISize getRecipeUISize(boolean isSteam, boolean isHighPressure) {
@@ -624,7 +633,7 @@ public class GTRecipeTypeUI {
     }
 
     public void appendXEIUI(GTRecipeDefinition recipe, UIElement root) {
-        appendXEIUI(recipe, root, getXEIRecipeUISize());
+        appendXEIUI(recipe, root, getXEIRecipeContentSize());
     }
 
     public void appendXEIUI(GTRecipeDefinition recipe, UIElement root, RecipeUISize rootSize) {

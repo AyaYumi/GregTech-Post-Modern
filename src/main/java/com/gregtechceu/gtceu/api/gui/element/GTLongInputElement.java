@@ -107,9 +107,6 @@ public class GTLongInputElement extends UIElement {
     private GTTextFieldElement createTextField(int x, int y, int width, int height) {
         GTTextFieldElement field = new GTTextFieldElement(x, y, width, height);
         field.setNumbersOnlyLong(min, max);
-        field.textFieldStyle(style -> style
-                .textColor(0x404040)
-                .textShadow(false));
         field.setTextResponder(this::onTextChanged);
         return field;
     }
@@ -153,7 +150,7 @@ public class GTLongInputElement extends UIElement {
 
     private void refreshText(boolean notify) {
         String value = Long.toString(clamp(valueSupplier.getAsLong()));
-        if (!value.equals(textField.getText())) {
+        if (!value.equals(textField.getRawText())) {
             textField.setText(value, notify);
         }
     }
