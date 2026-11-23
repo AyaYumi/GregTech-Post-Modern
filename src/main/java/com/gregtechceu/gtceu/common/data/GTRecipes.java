@@ -61,6 +61,15 @@ public class GTRecipes {
             }
         };
 
+        ItemMaterialData.beginRecipeGeneration();
+        try {
+            generateRecipes(consumer);
+        } finally {
+            ItemMaterialData.endRecipeGeneration();
+        }
+    }
+
+    private static void generateRecipes(RecipeOutput consumer) {
         // Decomposition info loading
         ItemMaterialData.reinitializeMaterialData();
         MaterialInfoLoader.init();
@@ -78,12 +87,10 @@ public class GTRecipes {
             PipeRecipeHandler.run(consumer, material);
             PolarizingRecipeHandler.run(consumer, material);
             RecyclingRecipeHandler.run(consumer, material);
-            ToolRecipeHandler.run(consumer, material);
             WireCombiningHandler.run(consumer, material);
             WireRecipeHandler.run(consumer, material);
         }
 
-        CustomToolRecipes.init(consumer);
         AirScrubberRecipes.init(consumer);
         ChemistryRecipes.init(consumer);
         MetaTileEntityMachineRecipeLoader.init(consumer);
@@ -102,6 +109,15 @@ public class GTRecipes {
 
         CircuitRecipes.init(consumer);
         ComponentRecipes.init(consumer);
+
+        // Power units use the motors above, and the generated electric tools use those power units.
+        CustomToolRecipes.init(consumer);
+        for (Material material : GTRegistries.MATERIALS) {
+            if (!material.hasFlag(MaterialFlags.DISABLE_MATERIAL_RECIPES)) {
+                ToolRecipeHandler.run(consumer, material);
+            }
+        }
+
         MetaTileEntityLoader.init(consumer);
 
         // GCYM
@@ -113,8 +129,8 @@ public class GTRecipes {
         AddonFinder.getAddonList().forEach(addon -> addon.addRecipes(consumer));
 
         // Must run recycling recipes very last
+        ItemMaterialData.resolveItemMaterialInfos();
         RecyclingRecipes.init(consumer);
-        ItemMaterialData.resolveItemMaterialInfos(consumer);
     }
 
     public static Set<ResourceLocation> prepareRecipeRemovals(ResourceManager resourceManager) {
