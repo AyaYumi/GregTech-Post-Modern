@@ -30,17 +30,17 @@ public record ItemFilterBehaviour(Function<ItemStack, ItemFilter> filterCreator)
 
     @Override
     public boolean canCreateUI(HeldItemUIHolder holder, Player entityPlayer) {
-        return ItemStack.isSameItem(holder.getHeld(), holder.getOpenedStack());
+        return entityPlayer.level().isClientSide() || holder.isHoldingOpenedStack();
     }
 
     @Override
     public boolean isUIStillValid(HeldItemUIHolder holder, Player entityPlayer) {
-        return ItemStack.isSameItem(holder.getHeld(), holder.getOpenedStack());
+        return holder.isHoldingOpenedStack();
     }
 
     @Override
     public UI createUI(HeldItemUIHolder holder, Player entityPlayer) {
-        var held = holder.getHeld();
+        var held = entityPlayer.level().isClientSide() ? holder.getOpenedStack().copy() : holder.getHeld();
         UIElement root = new UIElement();
         setBounds(root, 0, 0, 176, 157);
         root.style(style -> style.backgroundTexture(GuiTextures.BACKGROUND));
@@ -48,7 +48,7 @@ public record ItemFilterBehaviour(Function<ItemStack, ItemFilter> filterCreator)
         var filter = ItemFilter.loadFilter(held);
         int x = (176 - 80) / 2;
         int y = (60 - 55) / 2 + 15;
-        root.addChild(filter.openConfigurator(x, y, () -> holder.getHeld() == held));
+        root.addChild(filter.openConfigurator(x, y, holder::isHoldingOpenedStack));
         root.addChild(UITemplate.bindPlayerInventory(entityPlayer.getInventory(), GuiTextures.SLOT, 7, 75, true));
         return UI.of(root);
     }

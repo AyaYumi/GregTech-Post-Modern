@@ -138,18 +138,26 @@ public class SimpleFluidFilter implements FluidFilter {
     private GTPhantomFluidSlotElement createMatchSlot(int index, int x, int y,
                                                       BiConsumer<Integer, FluidStack> matchEdit) {
         GTPhantomFluidSlotElement slot = new GTPhantomFluidSlotElement(() -> matches[index], stack -> {
-            syncMatchSlot(index, stack);
-            if (GTCEu.isClientThread()) matchEdit.accept(index, stack);
+            if (syncMatchSlot(index, stack) && GTCEu.isClientThread()) matchEdit.accept(index, stack);
         }, () -> maxStackSize).enableCursorInput();
         fluidSlots.add(slot);
         setBounds(slot, x, y, 18, 18);
         return slot;
     }
 
-    void syncMatchSlot(int index, FluidStack fluidStack) {
-        if (index < 0 || index >= matches.length) return;
-        matches[index] = fluidStack.copyWithAmount(Math.min(fluidStack.getAmount(), maxStackSize));
+    boolean syncMatchSlot(int index, FluidStack fluidStack) {
+        if (index < 0 || index >= matches.length) return false;
+        int amount = Math.min(fluidStack.getAmount(), maxStackSize);
+        FluidStack previous = matches[index];
+        // A wheel event at the active limit can submit the unchanged visible amount.
+        if (amount == 0 ? previous.isEmpty() :
+                amount == Math.min(previous.getAmount(), maxStackSize) &&
+                        FluidStack.isSameFluidSameComponents(previous, fluidStack)) {
+            return false;
+        }
+        matches[index] = amount == 0 ? FluidStack.EMPTY : fluidStack.copyWithAmount(amount);
         onUpdated.accept(this);
+        return true;
     }
 
     void setOption(boolean blacklist, boolean value) {
@@ -183,26 +191,21 @@ public class SimpleFluidFilter implements FluidFilter {
     }
 
     public int getTotalConfiguredFluidAmount(FluidStack fluidStack) {
-        int totalAmount = 0;
-
+        long totalAmount = 0;
         for (var candidate : matches) {
-            if (ignoreNbt) {
-                if (FluidStack.isSameFluid(candidate, fluidStack)) totalAmount += candidate.getAmount();
-            } else {
-                if (FluidStack.isSameFluidSameComponents(candidate, fluidStack)) totalAmount += candidate.getAmount();
-            }
+            boolean sameFluid = ignoreNbt ? FluidStack.isSameFluid(candidate, fluidStack) :
+                    FluidStack.isSameFluidSameComponents(candidate, fluidStack);
+            if (sameFluid) totalAmount += Math.min(candidate.getAmount(), maxStackSize);
         }
 
-        return totalAmount;
+        return (int) Math.min(totalAmount, Integer.MAX_VALUE);
     }
 
+    /** Sets the active per-slot limit without overwriting the saved match amounts. */
     public void setMaxStackSize(int maxStackSize) {
+        maxStackSize = Math.max(0, maxStackSize);
+        if (this.maxStackSize == maxStackSize) return;
         this.maxStackSize = maxStackSize;
-
-        for (FluidStack match : matches) {
-            if (!match.isEmpty())
-                match.setAmount(Math.min(match.getAmount(), maxStackSize));
-        }
 
         for (GTPhantomFluidSlotElement slot : fluidSlots) {
             slot.refreshFromSupplier();

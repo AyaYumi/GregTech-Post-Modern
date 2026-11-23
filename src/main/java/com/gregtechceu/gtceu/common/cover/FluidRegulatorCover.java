@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.gui.element.GTEnumSelectorElement;
 import com.gregtechceu.gtceu.api.gui.element.GTIntInputElement;
 import com.gregtechceu.gtceu.api.gui.factory.UICoverHolder;
 import com.gregtechceu.gtceu.api.sync_system.SyncFieldData;
+import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.rpc.RPCMethod;
@@ -173,15 +174,14 @@ public class FluidRegulatorCover extends PumpCover {
         }
         this.transferMode = transferMode;
 
-        configureTransferSizeInput();
-
         if (!coverHolder.isRemote()) {
             syncDataHolder.markClientSyncFieldDirty("transferMode");
-            configureFilter();
         }
+        configureFilter();
     }
 
     @Override
+    @ClientFieldChangeListener(fieldName = "transferMode")
     protected void configureFilter() {
         if (filterHandler.getFilter() instanceof SimpleFluidFilter filter) {
             filter.setMaxStackSize(transferMode == TransferMode.TRANSFER_ANY ? 1 : MAX_STACK_SIZE);

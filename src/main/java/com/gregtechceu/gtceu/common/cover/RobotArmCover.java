@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.gui.element.GTEnumSelectorElement;
 import com.gregtechceu.gtceu.api.gui.element.GTIntInputElement;
 import com.gregtechceu.gtceu.api.gui.factory.UICoverHolder;
 import com.gregtechceu.gtceu.api.sync_system.SyncFieldData;
+import com.gregtechceu.gtceu.api.sync_system.annotations.ClientFieldChangeListener;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.sync_system.rpc.RPCMethod;
@@ -156,7 +157,8 @@ public class RobotArmCover extends ConveyorCover {
     }
 
     public void setGlobalTransferLimit(int globalTransferLimit) {
-        int clamped = Math.min(Math.max(globalTransferLimit, 1), transferMode.maxStackSize);
+        // This setting is inactive in TRANSFER_ANY, so keep the value for the next exact mode.
+        int clamped = Math.min(Math.max(globalTransferLimit, 1), TransferMode.TRANSFER_EXACT.maxStackSize);
         if (this.globalTransferLimit != clamped) {
             this.globalTransferLimit = clamped;
             syncDataHolder.markClientSyncFieldDirty("globalTransferLimit");
@@ -192,15 +194,14 @@ public class RobotArmCover extends ConveyorCover {
         }
         this.transferMode = transferMode;
 
-        configureStackSizeInput();
-
         if (!coverHolder.isRemote()) {
             syncDataHolder.markClientSyncFieldDirty("transferMode");
-            configureFilter();
         }
+        configureFilter();
     }
 
     @Override
+    @ClientFieldChangeListener(fieldName = "transferMode")
     protected void configureFilter() {
         if (filterHandler.getFilter() instanceof SimpleItemFilter filter) {
             filter.setMaxStackSize(filter.isBlackList() ? 1 : transferMode.maxStackSize);
@@ -214,6 +215,7 @@ public class RobotArmCover extends ConveyorCover {
             return;
 
         this.stackSizeInput.setVisible(shouldShowStackSize());
+        if (this.transferMode == TransferMode.TRANSFER_ANY) return;
         this.stackSizeInput.setMin(1);
         this.stackSizeInput.setMax(this.transferMode.maxStackSize);
     }

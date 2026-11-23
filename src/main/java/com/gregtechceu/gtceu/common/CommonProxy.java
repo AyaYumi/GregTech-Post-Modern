@@ -500,11 +500,6 @@ public class CommonProxy {
                     Pack.Position.BOTTOM,
                     GTDynamicResourcePack::new));
         } else if (event.getPackType() == PackType.SERVER_DATA) {
-            // Clear old data
-            GTDynamicDataPack.clearServer();
-
-            // LOADING MOVED TO ReloadableServerResourcesMixin
-
             event.addRepositorySource(new GTPackSource("gtpm:dynamic_data",
                     event.getPackType(),
                     Pack.Position.BOTTOM,

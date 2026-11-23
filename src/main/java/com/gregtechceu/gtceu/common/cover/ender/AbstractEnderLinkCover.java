@@ -64,6 +64,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -113,6 +114,10 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     @SyncToClient
     boolean isAnyChanged = false;
 
+    // The last server binding can differ from the current configuration or the saved block copy.
+    private UUID boundOwner;
+    private String boundChannel;
+
     public AbstractEnderLinkCover(CoverDefinition definition, ICoverable coverHolder, Direction attachedSide) {
         super(definition, coverHolder, attachedSide);
         subscriptionHandler = new ConditionalSubscriptionHandler(coverHolder, this::update, this::isSubscriptionActive);
@@ -140,19 +145,20 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     public void onRemoved() {
         super.onRemoved();
         subscriptionHandler.unsubscribe();
-        if (!coverHolder.isRemote()) {
-            VirtualEnderRegistry.getInstance()
-                    .deleteEntryIf(getOwner(), getEntryType(), getChannelName(), VirtualEntry::canRemove);
-        }
+        if (!coverHolder.isRemote()) deleteBoundEntryIfRemovable();
     }
 
     @Override
     public void onUnload() {
         super.onUnload();
         subscriptionHandler.unsubscribe();
-        if (!coverHolder.isRemote()) {
-            VirtualEnderRegistry.getInstance()
-                    .deleteEntryIf(getOwner(), getEntryType(), getChannelName(), VirtualEntry::canRemove);
+        if (!coverHolder.isRemote()) deleteBoundEntryIfRemovable();
+    }
+
+    private void deleteBoundEntryIfRemovable() {
+        if (boundChannel != null) {
+            VirtualEnderRegistry.getInstance().deleteEntryIf(boundOwner, getEntryType(), boundChannel,
+                    VirtualEntry::canRemove);
         }
     }
 
@@ -208,8 +214,6 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     public void setChannelName(@NotNull String name) {
         String normalized = normalizeColorInput(name);
         if (coverHolder.isRemote() || colorStr.equals(normalized)) return;
-        VirtualEnderRegistry.getInstance().deleteEntryIf(getOwner(), getEntryType(), getChannelName(),
-                VirtualEntry::canRemove);
         this.colorStr = normalized;
         syncDataHolder.markClientSyncFieldDirty("colorStr");
         setVirtualEntry();
@@ -221,8 +225,6 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
     public void setPermission(@NotNull Permissions permission) {
         if (coverHolder.isRemote() || this.permission == permission) return;
-        VirtualEnderRegistry.getInstance().deleteEntryIf(getOwner(), getEntryType(), getChannelName(),
-                VirtualEntry::canRemove);
         this.permission = permission;
         syncDataHolder.markClientSyncFieldDirty("permission");
 
@@ -230,8 +232,7 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     }
 
     protected void setVirtualEntry() {
-        setEntry(VirtualEnderRegistry.getInstance().getOrCreateEntry(getOwner(), getEntryType(), getChannelName()));
-        getEntry().setColor(this.colorStr);
+        resolveServerEntry(true);
         markEnderLinkUIChanged();
         subscriptionHandler.updateSubscription();
     }
@@ -254,10 +255,22 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
     }
 
     protected final T resolveServerEntry() {
-        T entry = VirtualEnderRegistry.getInstance().getOrCreateEntry(getOwner(), getEntryType(), getChannelName());
-        if (getEntry() != entry) {
-            entry.setColor(colorStr);
+        return resolveServerEntry(false);
+    }
+
+    private T resolveServerEntry(boolean refresh) {
+        UUID owner = getOwner();
+        String channel = getChannelName();
+        T entry = VirtualEnderRegistry.getInstance().getOrCreateEntry(owner, getEntryType(), channel);
+        if (refresh || getEntry() != entry) {
             setEntry(entry);
+            entry.setColor(colorStr);
+            // setEntry detaches any old membership before testing whether its channel is empty.
+            if (!channel.equals(boundChannel) || !Objects.equals(owner, boundOwner)) {
+                deleteBoundEntryIfRemovable();
+                boundOwner = owner;
+                boundChannel = channel;
+            }
         }
         return entry;
     }

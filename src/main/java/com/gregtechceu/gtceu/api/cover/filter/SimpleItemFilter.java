@@ -183,30 +183,21 @@ public class SimpleItemFilter implements ItemFilter {
     }
 
     public int getTotalConfiguredItemCount(ItemStack itemStack) {
-        int totalCount = 0;
-
+        long totalCount = 0;
         for (var candidate : matches) {
-            if (ignoreNbt) {
-                if (ItemStack.isSameItem(candidate, itemStack)) totalCount += candidate.getCount();
-            } else {
-                if (ItemStack.isSameItemSameComponents(candidate, itemStack)) totalCount += candidate.getCount();
-            }
+            boolean sameItem = ignoreNbt ? ItemStack.isSameItem(candidate, itemStack) :
+                    ItemStack.isSameItemSameComponents(candidate, itemStack);
+            if (sameItem) totalCount += Math.min(candidate.getCount(), maxStackSize);
         }
 
-        return totalCount;
+        return (int) Math.min(totalCount, Integer.MAX_VALUE);
     }
 
+    /** Sets the active per-slot limit without overwriting the saved match counts. */
     public void setMaxStackSize(int maxStackSize) {
+        maxStackSize = Math.max(0, maxStackSize);
+        if (this.maxStackSize == maxStackSize) return;
         this.maxStackSize = maxStackSize;
-
-        for (int i = 0; i < matches.length; i++) {
-            ItemStack match = matches[i];
-            if (match.isEmpty() || maxStackSize <= 0) {
-                matches[i] = ItemStack.EMPTY;
-            } else {
-                match.setCount(Math.min(match.getCount(), maxStackSize));
-            }
-        }
 
         for (GTPhantomItemSlotElement slot : matchSlots) {
             slot.refreshFromSupplier();
@@ -218,8 +209,7 @@ public class SimpleItemFilter implements ItemFilter {
         if (this == o) return true;
         if (!(o instanceof SimpleItemFilter that)) return false;
 
-        if (isBlackList != that.isBlackList || ignoreNbt != that.ignoreNbt || maxStackSize != that.maxStackSize ||
-                matches.length != that.matches.length)
+        if (isBlackList != that.isBlackList || ignoreNbt != that.ignoreNbt || matches.length != that.matches.length)
             return false;
         for (int i = 0; i < matches.length; i++) {
             if (!ItemStack.matches(matches[i], that.matches[i])) return false;
@@ -235,7 +225,6 @@ public class SimpleItemFilter implements ItemFilter {
             result = 31 * result + ItemStack.hashItemAndComponents(match);
             result = 31 * result + match.getCount();
         }
-        result = 31 * result + maxStackSize;
         return result;
     }
 }
