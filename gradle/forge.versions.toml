@@ -1,14 +1,12 @@
 [versions]
 ldlib2 = "2.2.44"
-registrate = "MC1.21.1-1.4.8"
+mmclutils = "0.1.0-SNAPSHOT"
+registratelib = "2.0.0-SNAPSHOT"
 configuration = "3.1.1-neoforge"
 
 jei = "19.51.0.417"
 emi = "1.1.24+1.21.1"
 ae2 = "19.2.18"
-create = "6.0.8-168"
-ponder = "1.0.64"
-flywheel = "1.0.5"
 curios = "9.4.2+1.21.1"
 journeyMapApi = "2.0.0-1.21.1-SNAPSHOT"
 ftblibrary = "2101.1.30"
@@ -32,8 +30,10 @@ jade = "15.10.0+neoforge"
 sodium = "mc1.21.1-0.6.13-neoforge"
 iris = "1.8.8+1.21.1-neoforge"
 modernfix = "4SPHwiDB" # 5.24.3+mc1.21.1
+modernui = "eMf1VSQd" # 3.13.0.1
 
 ## cursemaven ##
+jech = "9163765" # 4.5.30
 worldStripper = "5592921"
 javd = "5711894"
 trenzalore = "5623160"
@@ -45,7 +45,8 @@ kotlinforforge = "5.7.0"
 
 [libraries]
 ldlib2              = { module = "com.lowdragmc.ldlib2:ldlib2-neoforge-1.21.1", version.ref = "ldlib2" }
-registrate          = { module = "com.tterrag.registrate:Registrate", version.ref = "registrate" }
+mmclutils           = { module = "com.modularmc.mmclutils:mmclutils-1.21.1", version.ref = "mmclutils" }
+registratelib       = { module = "com.modularmc.registrate:registratelib-1.21.1", version.ref = "registratelib" }
 configuration       = { module = "dev.toma.configuration:configuration-1.21.1", version.ref = "configuration" }
 
 jei-common-api      = { module = "mezz.jei:jei-1.21.1-common-api", version.ref = "jei" }
@@ -54,10 +55,6 @@ jei-neoforge-impl   = { module = "mezz.jei:jei-1.21.1-neoforge", version.ref = "
 emi                 = { module = "dev.emi:emi-neoforge", version.ref = "emi" }
 
 ae2                 = { module = "org.appliedenergistics:appliedenergistics2", version.ref = "ae2" }
-create              = { module = "com.simibubi.create:create-1.21.1", version.ref = "create" }
-ponder              = { module = "net.createmod.ponder:Ponder-NeoForge-1.21.1", version.ref = "ponder"}
-flywheel-forge-api  = { module = "dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1", version.ref = "flywheel"}
-flywheel-forge      = { module = "dev.engine-room.flywheel:flywheel-neoforge-1.21.1", version.ref = "flywheel"}
 curios              = { module = "top.theillusivec4.curios:curios-neoforge", version.ref = "curios" }
 journeymap-api      = { module = "info.journeymap:journeymap-api-neoforge", version.ref = "journeyMapApi" }
 ftblibrary          = { module = "dev.ftb.mods:ftb-library-neoforge", version.ref = "ftblibrary" }
@@ -83,12 +80,14 @@ jade                = { module = "maven.modrinth:jade", version.ref = "jade" }
 sodium              = { module = "maven.modrinth:sodium", version.ref = "sodium" }
 iris                = { module = "maven.modrinth:iris", version.ref = "iris" }
 modernfix           = { module = "maven.modrinth:modernfix", version.ref = "modernfix" }
+modernui            = { module = "maven.modrinth:modern-ui", version.ref = "modernui" }
 
 
 cc-tweaked-core-api   = { module = "cc.tweaked:cc-tweaked-1.21.1-core-api", version.ref = "ccTweaked" }
 cc-tweaked-forge-api  = { module = "cc.tweaked:cc-tweaked-1.21.1-forge-api", version.ref = "ccTweaked" }
 cc-tweaked-forge-impl = { module = "cc.tweaked:cc-tweaked-1.21.1-forge", version.ref = "ccTweaked" }
 
+jech                = { module = "curse.maven:just-enough-characters-250702", version.ref = "jech" }
 worldstripper       = { module = "curse.maven:worldStripper-250603", version.ref = "worldStripper" }
 javd                = { module = "curse.maven:javd-370890", version.ref = "javd" }
 trenzalore          = { module = "curse.maven:trenzalore-870210", version.ref = "trenzalore" }

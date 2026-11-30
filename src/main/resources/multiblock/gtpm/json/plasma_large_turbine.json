@@ -36,11 +36,8 @@
 					"maxCount": 1
 				},
 				{
-					"type": "gtpm:restricted",
-					"predicate": {
-						"type": "gtpm:part",
-						"abilities": "output_energy"
-					},
+					"type": "gtpm:part",
+					"abilities": "output_energy",
 					"minCount": 1,
 					"maxCount": 1
 				}
@@ -54,19 +51,12 @@
 					"ids": "gtpm:tungstensteel_turbine_casing"
 				},
 				{
-					"type": "gtpm:auto_recipe_abilities",
-					"checkEnergyIn": false,
-					"checkEnergyOut": false,
-					"checkItemIn": true,
-					"checkItemOut": true,
-					"checkFluidIn": true,
-					"checkFluidOut": true
-				},
-				{
-					"type": "gtpm:auto_maintenance",
-					"checkMaintenance": true,
-					"checkMuffler": false,
-					"checkParallel": false
+					"type": "gtpm:part",
+					"parts": [
+						{ "abilities": "import_fluids", "previewCount": 1 },
+						{ "abilities": "export_fluids", "previewCount": 1 },
+						{ "abilities": "maintenance", "minCount": 1, "maxCount": 1 }
+					]
 				}
 			]
 		}

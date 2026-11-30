@@ -1,0 +1,127 @@
+package com.modularmc.gtpm.client.util;
+
+import com.modularmc.gtpm.GTPM;
+import com.modularmc.gtpm.client.model.ctm.GTTextureMetadata;
+import com.modularmc.gtpm.client.util.quad.transformers.GTQuadTransformers;
+import com.modularmc.gtpm.config.GTPMConfigHolder;
+
+import com.modularmc.mmclutils.api.data.TriState;
+import com.modularmc.mmclutils.client.texture.TextureMetadata;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.resources.ResourceLocation;
+
+import lombok.experimental.UtilityClass;
+
+import java.io.IOException;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+@UtilityClass
+public class TextureMetadataHelper {
+
+    private static final Map<ResourceLocation, Optional<GTTextureMetadata>> metadataCache = new ConcurrentHashMap<>();
+
+    public static Optional<GTTextureMetadata> getMetadata(ResourceLocation res) {
+        return metadataCache.computeIfAbsent(res, loc -> {
+            try {
+                return TextureMetadata.read(Minecraft.getInstance().getResourceManager(), loc,
+                        GTTextureMetadata.SERIALIZER);
+            } catch (IOException | RuntimeException e) {
+                GTPM.LOGGER.error("Error loading metadata for location {}", loc, e);
+
+                return Optional.empty();
+            }
+        });
+    }
+
+    public static Optional<GTTextureMetadata> getMetadata(TextureAtlasSprite sprite) {
+        return getMetadata(spriteToAbsolute(sprite.contents().name()));
+    }
+
+    public static Optional<GTTextureMetadata> getMetadata(Material material) {
+        return getMetadata(spriteToAbsolute(material.texture()));
+    }
+
+    public static Optional<GTTextureMetadata> getMetadataFromRelativeLocation(ResourceLocation relativeLocation) {
+        return getMetadata(spriteToAbsolute(relativeLocation));
+    }
+
+    public static ResourceLocation spriteToAbsolute(ResourceLocation sprite) {
+        if (!sprite.getPath().startsWith("textures/")) {
+            sprite = sprite.withPrefix("textures/");
+        }
+        if (!sprite.getPath().endsWith(".png")) {
+            sprite = sprite.withSuffix(".png");
+        }
+        return sprite;
+    }
+
+    public static boolean hasBloom(BakedQuad quad, int[] ambientPackedLights) {
+        var metadata = getMetadata(quad.getSprite());
+        if (metadata.isPresent()) {
+            TriState bloomValue = metadata.get().bloom();
+            if (bloomValue == TriState.TRUE) return true;
+            // Explicitly disable bloom if it's set to FALSE in the metadata
+            else if (bloomValue == TriState.FALSE) return false;
+
+            // fall through to emissivity config check if default
+        }
+
+        if (GTPMConfigHolder.INSTANCE.client.bloom.emissiveTexturesHaveBloom) {
+            return isEmissive(quad, ambientPackedLights);
+        }
+
+        return false;
+    }
+
+    public static boolean hasBloom(TextureAtlasSprite sprite, int[] quadPackedLights, int[] ambientPackedLights) {
+        var metadata = getMetadata(sprite);
+        if (metadata.isPresent()) {
+            TriState bloomValue = metadata.get().bloom();
+            if (bloomValue == TriState.TRUE) return true;
+            else if (bloomValue == TriState.FALSE) return false;
+        }
+
+        if (GTPMConfigHolder.INSTANCE.client.bloom.emissiveTexturesHaveBloom) {
+            return isEmissive(quadPackedLights, ambientPackedLights);
+        }
+
+        return false;
+    }
+
+    public static boolean hasBloom(TextureAtlasSprite sprite) {
+        return getMetadata(sprite)
+                .map(GTTextureMetadata::bloom)
+                .map(bloom -> bloom == TriState.TRUE)
+                .orElse(false);
+    }
+
+    public static boolean isEmissive(BakedQuad quad, int[] ambientPackedLights) {
+        return isEmissive(GTQuadTransformers.getPackedLights(quad), ambientPackedLights);
+    }
+
+    private static boolean isEmissive(int[] quadPackedLights, int[] ambientPackedLights) {
+        for (int i = 0; i < 4; i++) {
+            int quadLight = quadPackedLights[i];
+            int qBlock = LightTexture.block(quadLight), qSky = LightTexture.sky(quadLight);
+
+            int ambientLight = ambientPackedLights[i];
+            int aBlock = LightTexture.block(ambientLight), aSky = LightTexture.sky(ambientLight);
+
+            if (qBlock > aBlock || qSky > aSky) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void invalidateCaches() {
+        metadataCache.clear();
+    }
+}
