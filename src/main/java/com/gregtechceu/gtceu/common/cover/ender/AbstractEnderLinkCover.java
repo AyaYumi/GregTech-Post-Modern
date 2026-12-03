@@ -53,7 +53,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Contract;
@@ -135,11 +134,6 @@ public abstract class AbstractEnderLinkCover<T extends VirtualEntry> extends Cov
 
     @Override
     public abstract boolean canAttach();
-
-    @Override
-    public void onAttached(@NotNull ItemStack itemStack, @Nullable ServerPlayer player) {
-        super.onAttached(itemStack, player);
-    }
 
     @Override
     public void onRemoved() {

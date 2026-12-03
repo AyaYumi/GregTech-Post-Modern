@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.data.loot;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.core.mixins.LootPoolAccessor;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
@@ -69,16 +68,8 @@ public final class ChestGenHooks {
             LootPoolAccessor accessor = (LootPoolAccessor) mainPool;
             List<LootPoolEntryContainer> existing = accessor.getEntries();
             List<LootPoolEntryContainer> entries = new ArrayList<>(existing.size() + items.size());
-            for (LootPoolEntryContainer entry : existing) {
-                entries.add(entry);
-            }
-            boolean debug = ConfigHolder.INSTANCE.dev.debug;
-            for (GTLootEntryItem entry : items) {
-                if (debug) {
-                    GTCEu.LOGGER.info("adding {} to lootTable {}", entry, name);
-                }
-                entries.add(entry);
-            }
+            entries.addAll(existing);
+            entries.addAll(items);
             accessor.setEntries(entries);
         }
 

@@ -75,7 +75,6 @@ object StructureCache {
 
 	@JvmStatic
 	fun loadAsync() {
-		GTCEu.LOGGER.info("Loading pattern...")
 		val loadingFuture = startInitialLoad() ?: return
 		loadingFuture.whenComplete { caches, throwable ->
 			try {
@@ -83,8 +82,7 @@ object StructureCache {
 					clearFailedCache(loadingFuture)
 					GTCEu.LOGGER.error("Failed to load pattern cache", unwrapReloadException(throwable))
 				} else {
-					GTCEu.LOGGER.info("Loaded binary patterns: ${caches.binaryDefinitions.size}")
-					GTCEu.LOGGER.info("Loaded json patterns: ${caches.jsonDefinitions.size}")
+					GTCEu.LOGGER.info("Loaded {} binary and {} JSON patterns", caches.binaryDefinitions.size, caches.jsonDefinitions.size)
 				}
 			} finally {
 				reloadInProgress.set(false)

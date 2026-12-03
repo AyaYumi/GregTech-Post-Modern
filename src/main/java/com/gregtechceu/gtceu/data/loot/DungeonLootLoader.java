@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.data.loot;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -22,9 +21,6 @@ public class DungeonLootLoader {
 
     static void init(boolean addLoot, boolean increaseDungeonLoot) {
         var loot = new ChestGenHooks.LootChanges();
-        if (addLoot || increaseDungeonLoot) {
-            GTCEu.LOGGER.info("Registering dungeon loot...");
-        }
         if (addLoot) {
             loot.addItem(BuiltInLootTables.SPAWN_BONUS_CHEST, GTItems.BOTTLE_PURPLE_DRINK.asStack(), 8, 16, 2);
 

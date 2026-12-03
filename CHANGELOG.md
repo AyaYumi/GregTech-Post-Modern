@@ -1,17 +1,5 @@
 # ChangeLog
 
-## Unreleased (1.21.1)
-
-### Fixed
-
-- Resume in-progress assembly line recipes after loading and check per-tick inputs before consuming startup ingredients.
-- Check output space before completing a recipe and run completion callbacks once. Distillation checks every output layer before writing any outputs.
-- Preserve configured transfer amounts when changing filter modes and close a handheld filter menu when its stack is replaced.
-- Preserve the registered ender redstone signal when a cover binds to the same channel again.
-- Rebuild dynamic recipes and loot tables from the current resource reload and apply the current recipe removal rules.
-- Recalculate recycling materials from the current recipes on each reload and preserve explicitly registered material definitions.
-- Apply the configured dungeon loot and extra rolls on reload, and load Curios item tags from the Minecraft 1.21.1 directory.
-
 ## Version [v7.5.2](https://github.com/GregTechCEu/GregTech-Modern/compare/v7.5.1-1.20.1...v7.5.2-1.20.1)
 ### Fixed
 

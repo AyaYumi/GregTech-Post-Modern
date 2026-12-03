@@ -160,7 +160,7 @@ public final class ToolRecipeHandler {
                     "P P", "PhP",
                     'P', plate);
         } else {
-            GTCEu.LOGGER.info(
+            GTCEu.LOGGER.debug(
                     "Did not find plate for {}, skipping mining hammer, spade, saw, axe, hoe, pickaxe, scythe, shovel, sword, hammer, file, knife, wrench recipes",
                     material.getName());
         }
@@ -181,11 +181,10 @@ public final class ToolRecipeHandler {
                             'T', new MaterialEntry(TagPrefix.screw, material),
                             'S', rod);
                 } else if (!ArrayUtils.contains(softMaterials, material)) {
-                    GTCEu.LOGGER
-                            .info("Did not find bolt for {}, skipping wirecutter recipe", material.getName());
+                    GTCEu.LOGGER.debug("Did not find bolt for {}, skipping wirecutter recipe", material.getName());
                 }
             } else {
-                GTCEu.LOGGER.info("Did not find plate for {}, skipping wirecutter, butchery knife recipes",
+                GTCEu.LOGGER.debug("Did not find plate for {}, skipping wirecutter, butchery knife recipes",
                         material.getName());
             }
 
@@ -198,8 +197,8 @@ public final class ToolRecipeHandler {
                     "hDS", "DSD", "SDf",
                     'S', rod);
         } else if (!ArrayUtils.contains(softMaterials, material)) {
-            GTCEu.LOGGER.warn("Did not find rod for " + material.getName() +
-                    ", skipping wirecutter, butchery knife, screwdriver, crowbar recipes");
+            GTCEu.LOGGER.debug("Did not find rod for {}, skipping wirecutter, butchery knife, screwdriver, crowbar recipes",
+                    material.getName());
         }
 
         GTToolType.getTypes().forEach((s, gtToolType) -> addNetheriteToolRecipe(provider, gtToolType));
@@ -297,13 +296,14 @@ public final class ToolRecipeHandler {
                             .EUt(8L * voltageMultiplier)
                             .save(provider);
                 } else {
-                    GTCEu.LOGGER.warn("Did not find gear for " + material.getName() +
-                            ", skipping gear -> buzzsaw blade recipe");
+                    GTCEu.LOGGER.debug("Did not find gear for {}, skipping gear -> buzzsaw blade recipe",
+                            material.getName());
                 }
             }
         } else {
-            GTCEu.LOGGER.warn("Did not find plate for " + material.getName() +
-                    ", skipping electric drill, chainsaw, wrench, wirecutter, buzzsaw recipe");
+            GTCEu.LOGGER.debug(
+                    "Did not find plate for {}, skipping electric drill, chainsaw, wrench, wirecutter, buzzsaw recipe",
+                    material.getName());
         }
 
         // screwdriver
@@ -318,8 +318,8 @@ public final class ToolRecipeHandler {
                         "fR", " h",
                         'R', new MaterialEntry(TagPrefix.rodLong, material));
             } else {
-                GTCEu.LOGGER.warn("Did not find long rod for " + material.getName() +
-                        ", skipping electric screwdriver recipe");
+                GTCEu.LOGGER.debug("Did not find long rod for {}, skipping electric screwdriver recipe",
+                        material.getName());
             }
         }
     }

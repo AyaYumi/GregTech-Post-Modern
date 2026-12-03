@@ -496,7 +496,7 @@ public final class GTDynamicItemSlotContainerMenu extends ModularUIContainerMenu
                 transition == DynamicItemSlotTransition.CLOSE_OPENING) {
             closeAfterProtocolConflict(player, message, transition);
         } else {
-            GTCEu.LOGGER.warn("Dynamic item-slot menu {} ignored stale client {}", containerId, message);
+            GTCEu.LOGGER.debug("Dynamic item-slot menu {} ignored stale client {}", containerId, message);
         }
         return false;
     }
@@ -511,7 +511,7 @@ public final class GTDynamicItemSlotContainerMenu extends ModularUIContainerMenu
                 transition == DynamicItemSlotTransition.CLOSE_OPENING) {
             closeAfterProtocolConflict(player, message, transition);
         } else {
-            GTCEu.LOGGER.warn("Dynamic item-slot menu {} ignored stale server {}", containerId, message);
+            GTCEu.LOGGER.debug("Dynamic item-slot menu {} ignored stale server {}", containerId, message);
         }
         return false;
     }

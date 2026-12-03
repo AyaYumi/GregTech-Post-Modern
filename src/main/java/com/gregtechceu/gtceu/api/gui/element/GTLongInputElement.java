@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.api.gui.element;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.gui.UITemplate;
 import com.gregtechceu.gtceu.utils.GTMath;
@@ -127,11 +126,14 @@ public class GTLongInputElement extends UIElement {
     }
 
     private void onTextChanged(String text) {
+        long value;
         try {
-            setValue(Long.parseLong(text));
-        } catch (NumberFormatException e) {
-            GTCEu.LOGGER.error("Invalid GTM long input value: {}", text, e);
+            value = Long.parseLong(text);
+        } catch (NumberFormatException ignored) {
+            // An edit may temporarily leave an empty or incomplete number.
+            return;
         }
+        setValue(value);
     }
 
     private long addClamped(long value, long delta) {
