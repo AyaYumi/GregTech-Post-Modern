@@ -4,23 +4,25 @@ dependencies {
     compileOnly(libs.jetbrains.annotations)
     compileOnly(libs.jspecify)
 
-    testImplementation(libs.testframework.get())
+    testImplementation(libs.testframework)
 
-    jarJar(api(libs.zstd.get()))
-    additionalRuntimeClasspath(libs.zstd)
+    api(libs.zstd)
 
-    jarJar(api(libs.kotlin.stdlib.get())) {
+    api(libs.kotlin.stdlib) {
         exclude group: 'org.jetbrains', module: 'annotations'
     }
 
-    // Registrate
-    jarJar(api(forge.registrate.get()))
+    // ModularMCLibUtils
+    api(forge.mmclutils)
+
+    // Registrate Lib
+    api(forge.registratelib)
 
     // Configuration
-    jarJar(api(forge.configuration.get()))
+    api(forge.configuration)
 
     // LDLIB2
-    api(forge.ldlib2.get())
+    api(forge.ldlib2)
 
     // Recipe Viewers
     compileOnly(forge.bundles.jei)
@@ -34,11 +36,6 @@ dependencies {
 
     // AE2
     compileOnly(forge.ae2)
-
-    // Create
-    compileOnly(forge.ponder)
-    compileOnly(variantOf(forge.create) { classifier("slim") })
-    compileOnly(forge.flywheel.forge.api)
 
     // Rendering / Optimizations
     compileOnly(forge.sodium)
@@ -73,11 +70,6 @@ dependencies {
     localRuntime(forge.ae2)
     localRuntime(forge.spark)
     localRuntime(forge.modernfix)
-//    localRuntime(forge.create) {
-//        // Needed to prevent game-test crashes
-//        exclude group: "maven.modrinth", module: "journeymap"
-//        exclude group: "info.journeymap", module: "journeymap-api-neoforge"
-//    }
 
     // Runtime Recipe Viewers - uncomment whichever one you want to use //
     if (recipeViewer == "jei") {
@@ -92,6 +84,8 @@ dependencies {
     // Client-only runtime mods //
     clientLocalRuntime(forge.sodium)
     clientLocalRuntime(forge.iris)
+    clientLocalRuntime(forge.modernui)
+    clientLocalRuntime(forge.jech)
     renderNurseCfg(libs.renderNurse)
 
     //////////////////////////////////////////////////////

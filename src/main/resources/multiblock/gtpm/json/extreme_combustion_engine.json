@@ -36,25 +36,14 @@
 				},
 				{
 					"type": "gtpm:part",
-					"abilities": "import_items"
-				},
-				{
-					"type": "gtpm:part",
-					"abilities": "export_items"
-				},
-				{
-					"type": "gtpm:part",
-					"abilities": "import_fluids"
-				},
-				{
-					"type": "gtpm:part",
-					"abilities": "export_fluids"
-				},
-				{
-					"type": "gtpm:auto_maintenance",
-					"checkMaintenance": true,
-					"checkMuffler": true,
-					"checkParallel": false
+					"parts": [
+						{ "abilities": "import_items" },
+						{ "abilities": "export_items" },
+						{ "abilities": "import_fluids" },
+						{ "abilities": "export_fluids" },
+						{ "abilities": "maintenance", "minCount": 1, "maxCount": 1 },
+						{ "abilities": "muffler", "minCount": 1, "maxCount": 1 }
+					]
 				}
 			]
 		},

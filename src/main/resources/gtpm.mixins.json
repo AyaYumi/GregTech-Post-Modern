@@ -1,9 +1,9 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "com.gregtechceu.gtceu.core.mixins",
+	"package": "com.modularmc.gtpm.core.mixins",
+	"plugin": "com.modularmc.gtpm.core.mixins.GTMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
-	"plugin": "com.gregtechceu.gtceu.core.mixins.GTMixinPlugin",
 	"client": [
 		"client.AbstractClientPlayerAccessor",
 		"client.BakedQuadMixin",
@@ -21,7 +21,6 @@
 		"client.MultiPlayerGameModeMixin",
 		"client.PlayerSkinAccessor",
 		"client.RenderStateShardAccessor",
-		"client.TextureAtlasMixin",
 		"client.VariantDeserializerMixin",
 		"client.VertexConsumerMixin",
 		"client.bloom.LevelRendererAccessor",
@@ -85,9 +84,7 @@
 		"neoforge.ConfiguredModelBuilderAccessor",
 		"neoforge.ConfiguredModelListAccessor",
 		"neoforge.GameDataMixin",
-		"multiblock.LevelChunkMixin",
-		"registrate.AbstractRegistrateAccessor",
-		"registrate.RegistrateDataProviderAccessor"
+		"multiblock.LevelChunkMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1,
